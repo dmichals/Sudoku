@@ -7,7 +7,7 @@ E/M/H + a seed number) always generates the same puzzle, so friends can play
 the identical grid and compare times. Pencil notes, auto-pencil, fill-singles,
 undo, keyboard and touch input, dark mode, installable/offline (PWA).
 
-**Scoring:** score = time in seconds + moves × 2. Lower is better.
+**Scoring:** score = time in seconds + moves × 2 + assist penalties (Auto pencil +15, Fill singles +30, Hint +60). Lower is better.
 **Personal bests** are saved on your own device (localStorage), best score per
 game code. There is no cloud leaderboard on GitHub Pages — share your result
 with the Share button instead. (The shared leaderboard in `app/src/leaderboard.js`

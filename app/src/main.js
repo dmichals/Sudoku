@@ -25,7 +25,8 @@ const game = {
   history: [], // undo snapshots
   seconds: 0,
   moves: 0,
-  assists: 0, // times Auto pencil / Fill singles were used
+  assists: 0, // Auto pencil / Fill singles / Hint uses
+  penalty: 0, // score penalty: Auto pencil 15, Fill singles 30, Hint 60
   won: false,
   timerId: null,
 };
@@ -208,6 +209,7 @@ function fillAllNotes() {
   if (game.won) return;
   saveSnapshot();
   game.assists++;
+  game.penalty += 15;
 
   for (let index = 0; index < CELL_COUNT; index++) {
     game.notes[index] = new Set();
@@ -245,6 +247,7 @@ function fillSingleNotes() {
   } else {
     game.moves += totalFilled;
     game.assists++;
+    game.penalty += 30;
     updateStatus();
   }
   render();
@@ -261,6 +264,7 @@ const cellName = (index) => `row ${Math.floor(index / 9) + 1} column ${(index % 
 function showHint() {
   if (game.won) return;
   game.assists++;
+  game.penalty += 60;
 
   const hint = findHint(game.board, game.solution, game.givens);
   let text;
@@ -309,13 +313,13 @@ function loadBests() {
 }
 
 /** Saves a win if it beats the stored best for the code. Returns {best, isNewBest}. */
-function saveLocalBest(code, seconds, moves, assists) {
-  const score = seconds + moves * 2;
+function saveLocalBest(code, seconds, moves, assists, penalty) {
+  const score = seconds + moves * 2 + penalty;
   const bests = loadBests();
   const prev = bests[code];
   const isNewBest = !prev || score < prev.score;
   if (isNewBest) {
-    bests[code] = { code, secs: seconds, moves, assists, score, at: Date.now() };
+    bests[code] = { code, secs: seconds, moves, assists, penalty, score, at: Date.now() };
     try { localStorage.setItem(BESTS_KEY, JSON.stringify(bests)); } catch {}
   }
   return { best: bests[code], isNewBest };
@@ -371,6 +375,7 @@ function startGame(codeText) {
   game.seconds = 0;
   game.moves = 0;
   game.assists = 0;
+  game.penalty = 0;
 
   $('#message').textContent = '';
   $('#share-bar').hidden = true;
@@ -392,8 +397,8 @@ function checkForWin() {
 
   game.won = true;
   clearInterval(game.timerId);
-  const score = game.seconds + game.moves * 2;
-  const { best, isNewBest } = saveLocalBest(game.code, game.seconds, game.moves, game.assists);
+  const score = game.seconds + game.moves * 2 + game.penalty;
+  const { best, isNewBest } = saveLocalBest(game.code, game.seconds, game.moves, game.assists, game.penalty);
   $('#message').textContent =
     `Solved in ${formatTime(game.seconds)} with ${game.moves} moves (score ${score}). ` +
     (isNewBest ? 'New personal best for this code!' :
