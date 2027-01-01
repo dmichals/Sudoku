@@ -22,15 +22,11 @@ export function candidatesFor(board) {
   return candidates;
 }
 
-/** All 27 units (rows, columns, boxes) with a plain-English name. */
+/** All 27 units (boxes, rows, columns) with a plain-English name. */
 function allUnits() {
+  // Boxes first: a hidden single in a 3x3 box is usually easier to spot
+  // than one in a row or column, so hints prefer it.
   const units = [];
-  for (let row = 0; row < 9; row++) {
-    units.push({ kind: 'row', number: row + 1, cells: [...Array(9)].map((_, k) => row * 9 + k) });
-  }
-  for (let col = 0; col < 9; col++) {
-    units.push({ kind: 'column', number: col + 1, cells: [...Array(9)].map((_, k) => k * 9 + col) });
-  }
   for (let boxRow = 0; boxRow < 3; boxRow++) {
     for (let boxCol = 0; boxCol < 3; boxCol++) {
       const cells = [];
@@ -39,6 +35,12 @@ function allUnits() {
       }
       units.push({ kind: 'box', number: boxRow * 3 + boxCol + 1, cells });
     }
+  }
+  for (let row = 0; row < 9; row++) {
+    units.push({ kind: 'row', number: row + 1, cells: [...Array(9)].map((_, k) => row * 9 + k) });
+  }
+  for (let col = 0; col < 9; col++) {
+    units.push({ kind: 'column', number: col + 1, cells: [...Array(9)].map((_, k) => k * 9 + col) });
   }
   return units;
 }
