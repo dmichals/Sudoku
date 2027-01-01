@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Sudoku Challenge - Can you beat my time?</title>
+    <meta name="description" content="Play Sudoku with shareable game codes, pencil notes and auto-pencil. Same code, same puzzle for everyone. Time, moves and score tracked — score = time + moves×2, lower is better. Personal bests saved on your device." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sudoku Challenge - Can you beat my time?" />
+    <meta property="og:description" content="Share a game code so friends get the same puzzle, then compare times. Score = time + moves×2." />
+    <meta property="og:url" content="https://dmichals.github.io/Sudoku/" />
+    <meta property="og:image" content="https://dmichals.github.io/Sudoku/og-image.png" />
+    <meta name="theme-color" content="#1f7a8c" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧩</text></svg>"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Sudoku</h1>
+        <span id="status" aria-label="Elapsed time and moves">0:00</span>
+      </header>
+
+      <div class="bar">
+        <input id="code" aria-label="Game code" maxlength="7" spellcheck="false" />
+        <button id="load-code">Load code</button>
+      </div>
+      <p class="hint">Share the game code so others get the same puzzle.</p>
+
+      <div class="bar">
+        <select id="difficulty" aria-label="Difficulty">
+          <option value="40">Easy</option>
+          <option value="34" selected>Medium</option>
+          <option value="28">Hard</option>
+        </select>
+        <button id="new-game">New game</button>
+      </div>
+
+      <div id="board" role="grid" aria-label="Sudoku board"></div>
+      <div id="pad"></div>
+
+      <div class="tools">
+        <button id="note-mode" aria-pressed="false">Notes</button>
+        <button id="undo">Undo</button>
+        <button id="erase">Erase</button>
+        <button id="auto-pencil">Auto pencil</button>
+        <button id="fill-singles">Fill singles</button>
+      </div>
+
+      <div id="message" aria-live="polite"></div>
+      <div class="bar" id="share-bar" hidden>
+        <button id="share">Share result</button>
+      </div>
+
+      <section id="leaderboard" hidden>
+        <h2>Leaderboard <span id="leaderboard-code" class="status"></span></h2>
+        <ol id="leaderboard-list"></ol>
+        <p class="hint" id="leaderboard-empty">No results yet. Be the first to solve it.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
