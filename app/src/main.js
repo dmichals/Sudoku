@@ -25,7 +25,7 @@ const game = {
   history: [], // undo snapshots
   seconds: 0,
   moves: 0,
-  assists: 0, // times Auto pencil / Fill singles were used
+  assists: 0, // Auto pencil / Fill singles / Hint uses; each adds 60 to score
   won: false,
   timerId: null,
 };
@@ -310,7 +310,7 @@ function loadBests() {
 
 /** Saves a win if it beats the stored best for the code. Returns {best, isNewBest}. */
 function saveLocalBest(code, seconds, moves, assists) {
-  const score = seconds + moves * 2;
+  const score = seconds + moves * 2 + assists * 60;
   const bests = loadBests();
   const prev = bests[code];
   const isNewBest = !prev || score < prev.score;
@@ -392,7 +392,7 @@ function checkForWin() {
 
   game.won = true;
   clearInterval(game.timerId);
-  const score = game.seconds + game.moves * 2;
+  const score = game.seconds + game.moves * 2 + game.assists * 60;
   const { best, isNewBest } = saveLocalBest(game.code, game.seconds, game.moves, game.assists);
   $('#message').textContent =
     `Solved in ${formatTime(game.seconds)} with ${game.moves} moves (score ${score}). ` +
