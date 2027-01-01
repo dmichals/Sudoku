@@ -108,7 +108,7 @@ function notesMarkup(noteSet, highlightValue) {
   const spans = [1, 2, 3, 4, 5, 6, 7, 8, 9]
     .map(
       (n) =>
-        `<span${n === highlightValue ? ' class="note-hi"' : ''}>${noteSet.has(n) ? n : ''}</span>`,
+        `<span${n === highlightValue && noteSet.has(n) ? ' class="note-hi"' : ''}>${noteSet.has(n) ? n : ''}</span>`,
     )
     .join('');
   return `<div class="notes">${spans}</div>`;
