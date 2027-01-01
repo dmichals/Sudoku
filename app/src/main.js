@@ -8,6 +8,7 @@ import {
   isValidPlacement,
 } from './puzzle.js';
 import { connectBackend } from './leaderboard.js';
+import { findHint } from './hint.js';
 
 const CELL_COUNT = 81;
 const $ = (selector) => document.querySelector(selector);
@@ -243,6 +244,56 @@ function fillSingleNotes() {
   render();
 }
 
+/* ---------- Hint ---------- */
+
+const cellName = (index) => `row ${Math.floor(index / 9) + 1} column ${(index % 9) + 1}`;
+
+/**
+ * Points at the next logical step without filling anything in.
+ * Counts as an assist, like Auto pencil.
+ */
+function showHint() {
+  if (game.won) return;
+  game.assists++;
+
+  const hint = findHint(game.board, game.solution, game.givens);
+  let text;
+  switch (hint.type) {
+    case 'wrong':
+      text = `Hint: ${cellName(hint.index)} doesn't fit — check it.`;
+      break;
+    case 'naked-single':
+      text = `Hint: ${cellName(hint.index)} can only be ${hint.value}.`;
+      break;
+    case 'hidden-single': {
+      const where = hint.unit.kind === 'box'
+        ? `In the ${['top-left', 'top-middle', 'top-right', 'middle-left', 'center', 'middle-right', 'bottom-left', 'bottom-middle', 'bottom-right'][hint.unit.number - 1]} box`
+        : `In ${hint.unit.kind} ${hint.unit.number}`;
+      text = `Hint: ${where}, ${hint.value} can only go in ${cellName(hint.index)}.`;
+      break;
+    }
+    case 'xy-wing': {
+      const [wingA, wingB] = hint.wings;
+      text =
+        `Hint: ${cellName(hint.pivot)} is ${hint.pivotValues.join(' or ')}. ` +
+        `${cellName(wingA.index)} is ${wingA.values.join(' or ')} and ` +
+        `${cellName(wingB.index)} is ${wingB.values.join(' or ')}, so one of them must be ${hint.eliminate}. ` +
+        `Both can see ${cellName(hint.index)}, so it can't be ${hint.eliminate}` +
+        (hint.value ? ` — it must be ${hint.value}.` : '.');
+      break;
+    }
+    case 'reveal':
+      text = `No simple logical step found — ${cellName(hint.index)} is ${hint.value}.`;
+      break;
+    default:
+      text = 'Nothing left to hint — the board is complete.';
+  }
+
+  if (hint.index >= 0) game.selected = hint.index;
+  $('#message').textContent = text;
+  render();
+}
+
 /* ---------- Local bests (personal, on this device) ---------- */
 
 const BESTS_KEY = 'sudoku_bests_v1';
@@ -422,6 +473,7 @@ $('#undo').addEventListener('click', undo);
 $('#erase').addEventListener('click', () => enterValue(0));
 $('#auto-pencil').addEventListener('click', fillAllNotes);
 $('#fill-singles').addEventListener('click', fillSingleNotes);
+$('#hint').addEventListener('click', showHint);
 
 $('#load-code').addEventListener('click', () => {
   if (!parseGameCode($('#code').value)) {
