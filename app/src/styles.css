@@ -282,3 +282,10 @@ input {
   font-weight: 400;
   font-size: 14px;
 }
+
+.notes span.note-hi {
+  color: var(--accent);
+  font-weight: 800;
+  background: var(--sel);
+  border-radius: 3px;
+}

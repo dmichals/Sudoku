@@ -104,9 +104,12 @@ function buildNumberPad() {
 
 /* ---------- Rendering ---------- */
 
-function notesMarkup(noteSet) {
+function notesMarkup(noteSet, highlightValue) {
   const spans = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-    .map((n) => `<span>${noteSet.has(n) ? n : ''}</span>`)
+    .map(
+      (n) =>
+        `<span${n === highlightValue ? ' class="note-hi"' : ''}>${noteSet.has(n) ? n : ''}</span>`,
+    )
     .join('');
   return `<div class="notes">${spans}</div>`;
 }
@@ -117,7 +120,10 @@ function render() {
   [...boardElement.children].forEach((cell, index) => {
     const value = game.board[index];
     const isSelected = index === game.selected;
-    const sharesValue = !isSelected && selectedValue !== 0 && value === selectedValue;
+    const sharesValue =
+      !isSelected &&
+      selectedValue !== 0 &&
+      (value === selectedValue || game.notes[index].has(selectedValue));
     const isPeer =
       !isSelected && !sharesValue && game.selected >= 0 && arePeers(game.selected, index);
 
@@ -136,7 +142,7 @@ function render() {
     if (value) {
       cell.textContent = value;
     } else if (game.notes[index].size) {
-      cell.innerHTML = notesMarkup(game.notes[index]);
+      cell.innerHTML = notesMarkup(game.notes[index], selectedValue);
     } else {
       cell.textContent = '';
     }
